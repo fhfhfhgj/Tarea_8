@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fetch API</title>
+</head>
+
+<body>
+
+<h2>Formulario</h2>
+
+<input type="text" id="usuario" placeholder="Usuario">
+<input type="email" id="gmail" placeholder="Gmail">
+<input type="text" id="ciudad" placeholder="Ciudad">
+
+<button onclick="enviarDatos()">Enviar</button>
+
+<script>
+
+async function enviarDatos() {
+
+    // Obtener valores
+    const usuario = document.getElementById("usuario").value;
+    const gmail = document.getElementById("gmail").value;
+    const ciudad = document.getElementById("ciudad").value;
+
+    // Crear objeto correctamente
+    const datos = {
+        usuario: usuario,
+        gmail: gmail,
+        ciudad: ciudad
+    };
+
+    try {
+
+        // Enviar datos
+        const respuesta = await fetch("https://jsonplaceholder.typicode.com/users", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(datos)
+        });
+
+        const resultado = await respuesta.json();
+
+        console.log("Datos enviados:", resultado);
+
+        alert("Datos enviados correctamente");
+
+    } catch (error) {
+
+        console.error("Error:", error);
+
+    }
+}
+
+</script>
+
+<main class="container">
+
+<h1>Usuarios</h1>
+
+<div id="users"></div>
+
+</main>
+
+<style>
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.user-card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+</style>
+
+<script>
+
+const usersContainer = document.querySelector("#users");
+
+fetch("https://jsonplaceholder.typicode.com/users")
+.then(response => response.json())
+.then(users => {
+
+    usersContainer.innerHTML = "";
+
+    users.forEach(user => {
+
+        const card = document.createElement("div");
+
+        card.classList.add("user-card");
+
+        card.innerHTML = `
+            <h2>${user.name}</h2>
+            <p><strong>Usuario:</strong> ${user.username}</p>
+            <p><strong>Email:</strong> ${user.email}</p>
+            <p><strong>Ciudad:</strong> ${user.address.city}</p>
+        `;
+
+        usersContainer.appendChild(card);
+
+    });
+
+})
+
+.catch(error => {
+
+    usersContainer.innerHTML = "<p>Error al cargar los datos.</p>";
+
+    console.error(error);
+
+});
+
+</script>
+<h2>Buscar Usuario</h2>
+
+<input type="text" id="buscar" placeholder="Ingrese un nombre">
+
+<button onclick="consultarUsuario()">
+    Buscar
+</button>
+
+<div id="resultado"></div>
+<script>
+    async function consultarUsuario(){
+
+    const nombre = document
+    .getElementById("buscar")
+    .value
+    .trim()
+    .toLowerCase();
+
+    const resultado = document.getElementById("resultado");
+
+    try{
+
+        const respuesta = await fetch("https://jsonplaceholder.typicode.com/users");
+
+        const usuarios = await respuesta.json();
+
+        // Buscar usuario
+        const usuario = usuarios.find(user =>
+    user.username.toLowerCase().includes(nombre)
+);
+
+        if(usuario){
+
+            resultado.innerHTML = `
+                <div class="card">
+                    <h3>${usuario.name}</h3>
+                    <p><strong>Usuario:</strong> ${usuario.username}</p>
+                    <p><strong>Email:</strong> ${usuario.email}</p>
+                    <p><strong>Ciudad:</strong> ${usuario.address.city}</p>
+                </div>
+            `;
+
+        }else{
+
+            resultado.innerHTML = `
+                <p>Usuario no encontrado</p>
+            `;
+
+        }
+
+    }catch(error){
+
+        console.error(error);
+
+        resultado.innerHTML = `
+            <p>Error al consultar la API</p>
+        `;
+
+    }
+
+}
+</script>
+
+</body>
+</html>
